@@ -263,7 +263,7 @@ def validate_blocks(data: dict[str, Any], manifest_path: Path, errors: list[str]
         if not isinstance(block, dict):
             err(errors, ctx, "блок должен быть объектом")
             continue
-        allowed = {"name", "ru", "category", "description", "attributes", "expand"}
+        allowed = {"name", "ru", "category", "description", "attributes", "attrs", "expand", "kind"}
         for k in block.keys():
             if k not in allowed:
                 err(errors, ctx, f"неизвестное поле '{k}'")
@@ -284,19 +284,21 @@ def validate_blocks(data: dict[str, Any], manifest_path: Path, errors: list[str]
             if len(expand) > MAX_EXPAND_LEN:
                 err(errors, ctx, f"expand слишком длинный ({len(expand)}, лимит {MAX_EXPAND_LEN})")
             scan_suspicious(expand, ctx, errors)
-        for opt_key in ("ru", "category", "description"):
+        for opt_key in ("ru", "category", "description", "kind"):
             if opt_key in block and not isinstance(block[opt_key], str):
                 err(errors, ctx, f"поле '{opt_key}' должно быть строкой")
-        if "attributes" in block:
-            attrs = block["attributes"]
+        if "attrs" in block and "attributes" in block:
+            err(errors, ctx, "используйте только одно поле: 'attrs' или 'attributes'")
+        attrs = block.get("attrs") if "attrs" in block else block.get("attributes")
+        if attrs is not None:
             if not isinstance(attrs, list):
-                err(errors, ctx, "поле 'attributes' должно быть списком")
+                err(errors, ctx, "поле атрибутов должно быть списком")
             else:
                 if len(attrs) > MAX_ATTRIBUTES_PER_BLOCK:
                     err(errors, ctx, f"слишком много attributes (лимит {MAX_ATTRIBUTES_PER_BLOCK})")
                 seen_keys: set[str] = set()
                 for j, attr in enumerate(attrs):
-                    actx = f"{ctx}.attributes[{j}]"
+                    actx = f"{ctx}.attrs[{j}]"
                     if not isinstance(attr, dict):
                         err(errors, actx, "attribute должен быть объектом")
                         continue
