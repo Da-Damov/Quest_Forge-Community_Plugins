@@ -1,0 +1,48 @@
+name: reward_bundle
+version: "1.0.0"
+author: QuestForge Test
+description: Тестовый плагин с готовыми шаблонами наград для быстрого добавления в квест.
+blocks:
+  - name: exp_reward
+    ru: Награда опытом
+    category: reward
+    kind: s
+    description: Быстрая выдача опыта игроку.
+    attrs:
+      - key: exp
+        ru: Опыт
+        type: number
+        required: true
+        default: "100"
+    expand: |
+      <reward mode="exp" exp="{exp}"/>
+
+  - name: item_reward
+    ru: Награда предметом
+    category: reward
+    kind: s
+    description: Быстрая выдача предмета игроку.
+    attrs:
+      - key: item
+        ru: Предмет
+        type: item
+        required: true
+      - key: count
+        ru: Количество
+        type: number
+        default: "1"
+    expand: |
+      <reward mode="item" item="{item}" count="{count}"/>
+
+  - name: recipe_reward
+    ru: Награда рецептом
+    category: reward
+    kind: s
+    description: Выдача рецепта игроку как награды.
+    attrs:
+      - key: recipe
+        ru: Рецепт
+        type: recipe
+        required: true
+    expand: |
+      <reward mode="recipe" recipe="{recipe}"/>

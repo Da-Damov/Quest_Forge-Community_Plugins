@@ -1,0 +1,35 @@
+name: quest_journal
+version: "1.0.0"
+author: QuestForge Test
+description: Тестовый плагин для записей в журнал и быстрого запуска квестов.
+quests:
+  - quests/sample_journal_quest.xml
+blocks:
+  - name: journal_note
+    ru: Заметка в журнал
+    category: journal
+    kind: s
+    description: Создаёт запись в журнале с одной текстовой строкой.
+    attrs:
+      - key: text
+        ru: Текст записи
+        type: text
+        required: true
+        default: "Новая цель"
+    expand: |
+      <journal>
+        <label>{text}</label>
+      </journal>
+
+  - name: start_quest
+    ru: Запустить квест
+    category: act
+    kind: s
+    description: Быстрый запуск другого квеста по названию.
+    attrs:
+      - key: quest
+        ru: Квест (title)
+        type: quest
+        required: true
+    expand: |
+      <start quest="{quest}"/>

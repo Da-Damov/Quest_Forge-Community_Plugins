@@ -1,0 +1,13 @@
+<quest title="Тестовый квест (журнал)" npc="Elder">
+  <step id="#start">
+    <label>Это тестовый квест, поставляемый плагином quest_journal.</label>
+
+    <option next="#end">
+      <label>Понятно</label>
+    </option>
+  </step>
+
+  <step id="#end">
+    <label>Конец тестового квеста.</label>
+  </step>
+</quest>

@@ -1,0 +1,55 @@
+name: npc_director
+version: "1.0.0"
+author: QuestForge Test
+description: Тестовый плагин для быстрой постановки сцен с мобами и NPC.
+blocks:
+  - name: quick_spawn
+    ru: Быстрый спавн
+    category: act
+    kind: s
+    description: Спавн одного моба на заданной дистанции.
+    attrs:
+      - key: mob
+        ru: Моб
+        type: mob
+        required: true
+      - key: distance
+        ru: Дистанция (блоки)
+        type: number
+        default: "5"
+      - key: angry
+        ru: Агрессивный
+        type: select
+        options:
+          - "false"
+          - "true"
+        default: "false"
+    expand: |
+      <spawn mob="{mob}" distance="{distance}" angry="{angry}"/>
+
+  - name: reset_and_spawn
+    ru: Очистить и заспавнить
+    category: act
+    kind: s
+    description: Удаляет всех мобов в сцене и спавнит одного нужного моба.
+    attrs:
+      - key: mob
+        ru: Моб
+        type: mob
+        required: true
+      - key: distance
+        ru: Дистанция (блоки)
+        type: number
+        default: "4"
+    expand: |
+      <clearmobs/>
+      <spawn mob="{mob}" distance="{distance}"/>
+
+  - name: teleport_npc
+    ru: Телепорт NPC
+    category: act
+    kind: s
+    description: Удаляет текущего NPC (эффект телепорта для Волшебника/Алхимика).
+    attrs: []
+    expand: |
+      <teleport/>

@@ -1,0 +1,50 @@
+name: cinema_fx
+version: "1.0.0"
+author: QuestForge Test
+description: Тестовый плагин для кинематографических экранных эффектов.
+blocks:
+  - name: blackout
+    ru: Затемнение экрана
+    category: fx
+    kind: s
+    description: Готовая заливка экрана цветом с настраиваемыми таймингами.
+    attrs:
+      - key: start
+        ru: "Залить за, с"
+        type: decimal
+        default: "2"
+      - key: delay
+        ru: "Держать, с"
+        type: decimal
+        default: "1"
+      - key: reverse
+        ru: "Убрать за, с"
+        type: decimal
+        default: "1"
+      - key: color
+        ru: Цвет
+        type: color
+        default: "Black"
+    expand: |
+      <fade start="{start}" delay="{delay}" reverse="{reverse}">
+        <color name="{color}"/>
+      </fade>
+
+  - name: flash
+    ru: Вспышка
+    category: fx
+    kind: s
+    description: Короткая яркая вспышка экрана (быстрая заливка и возврат).
+    attrs:
+      - key: color
+        ru: Цвет вспышки
+        type: color
+        default: "White"
+      - key: peak
+        ru: "Держать, с"
+        type: decimal
+        default: "0.2"
+    expand: |
+      <fade start="0.1" delay="{peak}" reverse="0.4">
+        <color name="{color}"/>
+      </fade>
