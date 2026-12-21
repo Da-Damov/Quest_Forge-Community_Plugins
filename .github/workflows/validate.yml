@@ -1,0 +1,48 @@
+name: Validate plugins
+
+on:
+  pull_request:
+    paths:
+      - "plugins/**"
+      - "tools/**"
+      - "schema/**"
+      - "web/**"
+      - ".github/workflows/validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependencies
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Validate plugins (trusted validator)
+        run: |
+          if [ ! -d pr/plugins ]; then
+            echo "No plugins directory in PR"
+            exit 0
+          fi
+          python trusted/tools/validate_plugin.py --all --root pr/plugins

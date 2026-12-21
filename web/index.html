@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>QuestForge — Каталог плагинов</title>
+  <style>
+    :root{
+      --bg:#f5f5f5;--fg:#1d1d1d;--muted:#626262;--line:#d8d8d8;--panel:#ffffff;--panel2:#fbfbfb;
+      --accent:#3f3f3f;--accent-soft:#eeeeee;--accent-fg:#ffffff;--max:1360px;--radius:4px;
+    }
+    @media(prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){
+        --bg:#141414;--fg:#e5e5e5;--muted:#a3a3a3;--line:#3a3a3a;--panel:#1b1b1b;--panel2:#202020;
+        --accent:#d0d0d0;--accent-soft:#2a2a2a;--accent-fg:#111111;
+      }
+    }
+    :root[data-theme="dark"]{
+      --bg:#141414;--fg:#e5e5e5;--muted:#a3a3a3;--line:#3a3a3a;--panel:#1b1b1b;--panel2:#202020;
+      --accent:#d0d0d0;--accent-soft:#2a2a2a;--accent-fg:#111111;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+    a{color:var(--accent)}
+    .app{max-width:var(--max);margin:0 auto;padding:8px;min-height:100%}
+    .tools-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .settings-btn{display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;font-size:.74rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:4px;cursor:pointer;text-decoration:none}
+    .settings-btn:hover{color:var(--fg);border-color:var(--muted)}
+    .add-btn{flex:1;justify-content:center}
+    .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px}
+    .modal[hidden]{display:none}
+    .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+    .modal-card{position:relative;width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+    .modal-title{margin:0;font-size:.95rem;font-weight:650}
+    .modal-close{min-height:28px;padding:4px 8px;font:inherit;font-size:.74rem;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+    .modal-close:hover{color:var(--fg)}
+    .modal-body{padding:14px;display:grid;gap:14px}
+    .setting{display:grid;gap:6px}
+    .settings-label{font-size:.76rem;color:var(--muted)}
+    .theme-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);width:max-content;max-width:100%}
+    .theme-switch button{min-height:28px;padding:4px 10px;border:0;border-radius:3px;background:transparent;color:var(--muted);font:inherit;font-size:.76rem;cursor:pointer}
+    .theme-switch button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+    .workspace{display:grid;grid-template-columns:320px minmax(0,1fr);gap:8px;min-height:calc(100vh - 16px)}
+    .pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+    .left{display:flex;flex-direction:column;min-height:0}
+    .tools{padding:8px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+    input,select,button{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:3px;min-height:30px;padding:4px 8px}
+    input:focus,select:focus,button:focus,a:focus{outline:2px solid var(--accent);outline-offset:1px}
+    .count{padding:6px 8px;color:var(--muted);font-size:.76rem;border-bottom:1px solid var(--line)}
+    .results{overflow:auto;padding:4px;min-height:100px}
+    .plugin-item{display:block;width:100%;text-align:left;padding:7px 8px;margin:0 0 2px;border:1px solid transparent;border-radius:4px;background:transparent;cursor:pointer}
+    .plugin-item:hover{background:var(--panel2);border-color:var(--line)}
+    .plugin-item.active{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%, var(--line))}
+    .pi-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+    .pi-name{font-weight:650;color:var(--fg);font-size:.92rem} .pi-ver{color:var(--muted);font-size:.74rem;white-space:nowrap}
+    .pi-desc{margin:2px 0 0;color:var(--muted);font-size:.76rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .pi-cat{margin-top:4px;font-size:.72rem;color:var(--accent)}
+    .right{padding:12px;overflow:auto}
+    .placeholder{color:var(--muted);padding:16px 4px}
+    .detail-head{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+    .detail h2{margin:0;font-size:1.35rem;line-height:1.2}
+    .detail .summary{margin:6px 0 0;max-width:75ch}
+    .badges{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+    .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.72rem;background:var(--accent-soft);color:var(--accent)}
+    .badge.neutral{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+    .actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+    .btn{display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;border-radius:3px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);text-decoration:none;cursor:pointer;font-size:.8rem}
+    .btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+    .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin:10px 0}
+    .info-box{padding:7px 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);min-width:0}
+    .info-box .label{display:block;color:var(--muted);font-size:.72rem;margin-bottom:1px}
+    .info-box .value{word-break:break-word;font-size:.82rem}
+    .mono{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.82em}
+    .readme-wrap{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+    .readme-wrap h3{margin:0 0 8px;font-size:.92rem}
+    .md{font-size:.86rem;line-height:1.55;word-break:break-word;max-width:85ch}
+    .md h1,.md h2,.md h3,.md h4{margin:.8em 0 .35em;line-height:1.25}
+    .md h1{font-size:1.1rem}.md h2{font-size:1rem}.md h3{font-size:.92rem}
+    .md p,.md ul,.md ol,.md pre,.md blockquote{margin:.4em 0}
+    .md ul,.md ol{padding-left:1.3em}
+    .md pre{padding:8px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+    .md code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.9em;background:var(--bg);padding:1px 3px;border-radius:3px}
+    .md pre code{background:transparent;padding:0}
+    .md blockquote{margin-left:0;padding-left:8px;border-left:3px solid var(--line);color:var(--muted)}
+    .md .img-note{color:var(--muted);font-size:.84em}
+    .empty{padding:16px 8px;color:var(--muted);text-align:center}
+    @media(max-width:900px){
+      .workspace{grid-template-columns:1fr;min-height:auto}
+      .results{max-height:38vh}
+    }
+    @media(max-width:560px){
+      .app{padding:6px}
+      .right{padding:10px}
+      .settings-btn{width:100%;margin-left:0}
+      .add-btn{margin-left:0}
+      .theme-switch{width:100%}
+      .theme-switch button{flex:1}
+      .modal{padding:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="workspace">
+      <section class="pane left" aria-label="Список плагинов">
+        <div class="tools">
+          <input id="q" type="search" placeholder="Поиск по каталогу..." autocomplete="off" spellcheck="false" aria-label="Поиск">
+          <select id="cat" aria-label="Категория"><option value="">Все категории</option></select>
+          <select id="sort" aria-label="Сортировка">
+            <option value="name">Имя</option>
+            <option value="newest">Новые</option>
+            <option value="author">Автор</option>
+            <option value="category">Категория</option>
+          </select>
+          <div class="tools-row">
+            <a class="settings-btn add-btn" href="https://blockstory.net" target="_blank" rel="noopener noreferrer">+ Добавь плагин</a>
+            <button type="button" class="settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" title="Настройки">Настройки</button>
+          </div>
+        </div>
+        <div class="count" id="count">Загрузка...</div>
+        <div class="results" id="results" aria-label="Результаты"></div>
+      </section>
+
+      <main class="pane right" id="detail" aria-label="Карточка плагина">
+        <div class="placeholder">Выберите плагин слева.</div>
+      </main>
+    </div>
+
+  </div>
+
+  <div class="modal" id="settingsPanel" hidden>
+    <div class="modal-backdrop" id="settingsBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="settingsTitle">Настройки</h2>
+        <button type="button" class="modal-close" id="settingsClose" aria-label="Закрыть">Закрыть</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting">
+          <span class="settings-label">Тема</span>
+          <div class="theme-switch" aria-label="Тема оформления">
+            <button type="button" data-theme-value="light" aria-pressed="false">Светлая</button>
+            <button type="button" data-theme-value="dark" aria-pressed="false">Тёмная</button>
+            <button type="button" data-theme-value="auto" aria-pressed="true">Авто</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label class="settings-label" for="palette">Цветовая палитра</label>
+          <select id="palette">
+            <option value="graphite">Монохромная</option>
+            <option value="blue">Синяя</option>
+            <option value="green">Зелёная</option>
+            <option value="amber">Тёплая</option>
+            <option value="violet">Фиолетовая</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    "use strict";
+    var THEME_KEY="qf-theme";
+    var PALETTE_KEY="qf-palette";
+    var PALETTES = {
+      graphite:{label:"Монохромная",light:{"--bg":"#f5f5f5","--fg":"#1d1d1d","--muted":"#626262","--line":"#d8d8d8","--panel":"#ffffff","--panel2":"#fbfbfb","--accent":"#3f3f3f","--accent-soft":"#eeeeee","--accent-fg":"#ffffff"},dark:{"--bg":"#141414","--fg":"#e5e5e5","--muted":"#a3a3a3","--line":"#3a3a3a","--panel":"#1b1b1b","--panel2":"#202020","--accent":"#d0d0d0","--accent-soft":"#2a2a2a","--accent-fg":"#111111"}},
+      blue:{label:"Синяя",light:{"--bg":"#f6f7f7","--fg":"#1a1d1f","--muted":"#5b646c","--line":"#d6dbdf","--panel":"#ffffff","--panel2":"#fbfcfc","--accent":"#245d8f","--accent-soft":"#eaf2f8","--accent-fg":"#ffffff"},dark:{"--bg":"#101214","--fg":"#e3e6e8","--muted":"#9aa3ab","--line":"#32383e","--panel":"#171a1d","--panel2":"#1b1f23","--accent":"#8fc2f0","--accent-soft":"#1a2a38","--accent-fg":"#0b141d"}},
+      green:{label:"Зелёная",light:{"--bg":"#f5f7f5","--fg":"#1a1f1b","--muted":"#5b6a61","--line":"#d5ddd7","--panel":"#ffffff","--panel2":"#fbfcfb","--accent":"#2f6a4a","--accent-soft":"#eaf3ee","--accent-fg":"#ffffff"},dark:{"--bg":"#101412","--fg":"#e3e8e5","--muted":"#9aa8a1","--line":"#323d38","--panel":"#171c1a","--panel2":"#1b2220","--accent":"#8fd3af","--accent-soft":"#1a3328","--accent-fg":"#0f1a14"}},
+      amber:{label:"Тёплая",light:{"--bg":"#f8f6f2","--fg":"#211e18","--muted":"#6b6559","--line":"#e0d9cc","--panel":"#fffdf9","--panel2":"#fcfaf6","--accent":"#8a5a1f","--accent-soft":"#f7f0e3","--accent-fg":"#ffffff"},dark:{"--bg":"#161411","--fg":"#e9e4da","--muted":"#aba499","--line":"#3f3a31","--panel":"#1d1a16","--panel2":"#23201b","--accent":"#f0c07a","--accent-soft":"#3a2d18","--accent-fg":"#1a140d"}},
+      violet:{label:"Фиолетовая",light:{"--bg":"#f7f6f8","--fg":"#1e1b22","--muted":"#655e6d","--line":"#ddd7e2","--panel":"#ffffff","--panel2":"#fcfbfd","--accent":"#6a4a8f","--accent-soft":"#f2ecf7","--accent-fg":"#ffffff"},dark:{"--bg":"#131216","--fg":"#e7e3ea","--muted":"#a8a0af","--line":"#3a3442","--panel":"#1b1920","--panel2":"#211e27","--accent":"#c9a8f0","--accent-soft":"#2d223a","--accent-fg":"#17121d"}}
+    };
+
+    function readTheme(){ try { return localStorage.getItem(THEME_KEY) || "auto"; } catch(e){ return "auto"; } }
+    function writeTheme(t){ try { localStorage.setItem(THEME_KEY,t); } catch(e){} }
+    function readPalette(){ try { return localStorage.getItem(PALETTE_KEY) || "graphite"; } catch(e){ return "graphite"; } }
+    function writePalette(p){ try { localStorage.setItem(PALETTE_KEY,p); } catch(e){} }
+    function systemDark(){ return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
+    function effectiveMode(){
+      var t=readTheme();
+      if(t==="dark") return "dark";
+      if(t==="light") return "light";
+      return systemDark() ? "dark" : "light";
+    }
+    function applyPalette(name){
+      var p=PALETTES[name] ? name : "graphite";
+      var mode=effectiveMode();
+      var vars=PALETTES[p][mode];
+      var root=document.documentElement;
+      for(var k in vars) root.style.setProperty(k, vars[k]);
+      root.setAttribute("data-palette", p);
+      var sel=document.getElementById("palette");
+      if(sel) sel.value=p;
+    }
+    function applyTheme(theme){
+      var t=(theme==="light"||theme==="dark")?theme:"auto";
+      if(t==="auto") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", t);
+      var btns=document.querySelectorAll("[data-theme-value]");
+      for(var i=0;i<btns.length;i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-theme-value")===t ? "true":"false");
+      applyPalette(readPalette());
+    }
+
+    var themeBtns=document.querySelectorAll("[data-theme-value]");
+    for(var i=0;i<themeBtns.length;i++) themeBtns[i].addEventListener("click", function(){ var t=this.getAttribute("data-theme-value"); writeTheme(t); applyTheme(t); });
+
+    var settingsBtn=document.getElementById("settingsBtn");
+    var settingsPanel=document.getElementById("settingsPanel");
+    var settingsClose=document.getElementById("settingsClose");
+    var settingsBackdrop=document.getElementById("settingsBackdrop");
+    function openSettings(){ settingsPanel.removeAttribute("hidden"); settingsBtn.setAttribute("aria-expanded","true"); if(settingsClose) settingsClose.focus(); }
+    function closeSettings(){ settingsPanel.setAttribute("hidden",""); settingsBtn.setAttribute("aria-expanded","false"); settingsBtn.focus(); }
+    settingsBtn.addEventListener("click", function(){ if(settingsPanel.hasAttribute("hidden")) openSettings(); else closeSettings(); });
+    settingsClose.addEventListener("click", closeSettings);
+    settingsBackdrop.addEventListener("click", closeSettings);
+    document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !settingsPanel.hasAttribute("hidden")) closeSettings(); });
+    var paletteSel=document.getElementById("palette");
+    paletteSel.addEventListener("change", function(){ writePalette(this.value); applyPalette(this.value); });
+
+    // Реакция на смену системной темы в режиме "Авто"
+    if(window.matchMedia){
+      var mq=window.matchMedia("(prefers-color-scheme: dark)");
+      var onChange=function(){ if(readTheme()==="auto") applyPalette(readPalette()); };
+      if(mq.addEventListener) mq.addEventListener("change", onChange);
+      else if(mq.addListener) mq.addListener(onChange);
+    }
+
+    applyTheme(readTheme());
+    applyPalette(readPalette());
+
+    var DEMO={format:"questforge-plugin-index",version:1,generatedAt:"2026-12-22T00:00:00Z",repository:"https://github.com/Da-Damov/CubeQuestForge-CommunityPlugins",plugins:[
+      {name:"reputation",version:"1.0.0",author:"QuestForge Community",description:"Сниппеты для системы репутации: добавление, проверка и пороги.",category:"gameplay",download:"plugins/reputation/reputation-1.0.0.zip",sha256:"demo-sha256-reputation",size:12345,readme:"plugins/reputation/README.md"},
+      {name:"dialog-pack",version:"0.2.0",author:"QuestForge Community",description:"Готовые XML-шаблоны диалогов и ветвлений.",category:"dialogs",download:"plugins/dialog-pack/dialog-pack-0.2.0.zip",sha256:"demo-sha256-dialog-pack",size:8421,readme:"plugins/dialog-pack/README.md"},
+      {name:"quest-starters",version:"1.1.0",author:"QuestForge Community",description:"Базовые заготовки квестов: вступление, награда, завершение.",category:"quests",download:"plugins/quest-starters/quest-starters-1.1.0.zip",sha256:"demo-sha256-quest-starters",size:15360,readme:"plugins/quest-starters/README.md"}
+    ]};
+    var DEMO_READMES={
+      "reputation":"# Reputation\n\nСниппеты для системы репутации.\n\n## Что внутри\n- Блоки добавления и проверки репутации\n- Пример квеста\n\n## Установка\n1. Скачайте ZIP\n2. Распакуйте папку\n3. Импортируйте папку плагина в QuestForge",
+      "dialog-pack":"# Dialog Pack\n\nШаблоны диалогов и ветвлений.\n\n## Состав\n- `manifest.yaml`\n- `quests/dialog_01.xml`",
+      "quest-starters":"# Quest Starters\n\nБазовые заготовки квестов.\n\n## Подходит для\n- быстрого старта проекта\n- типовых цепочек наград и завершения"
+    };
+
+    var plugins=[], data={};
+    var qEl=document.getElementById("q"), catEl=document.getElementById("cat"), sortEl=document.getElementById("sort");
+    var resultsEl=document.getElementById("results"), detailEl=document.getElementById("detail"), countEl=document.getElementById("count");
+
+    function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+    function norm(s){return String(s==null?"":s).toLowerCase().trim();}
+    function catsOf(p){var r=p.categories!=null?p.categories:p.category,out=[];if(Array.isArray(r)){for(var i=0;i<r.length;i++) if(r[i]) out.push(String(r[i]));} else if(r) out.push(String(r)); return out.length?out:["без категории"];}
+    function fmtSize(n){n=Number(n);if(!isFinite(n)||n<0)return "";if(n<1024)return n+" Б";if(n<1048576)return (n/1024).toFixed(1).replace(/\.0$/,"")+" КБ";return (n/1048576).toFixed(1).replace(/\.0$/,"")+" МБ";}
+    function safeHref(url){var s=String(url==null?"":url).trim();if(!s)return "#";if(/^https?:\/\//i.test(s))return s;if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)&&s.indexOf("//")!==0)return s;return "#";}
+    function byName(a,b){return String(a.name||"").localeCompare(String(b.name||""),"ru",{sensitivity:"base"});}
+
+    function renderMd(src){
+      var s=String(src==null?"":src).replace(/\r\n?/g,"\n").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      s=s.replace(/```([\w-]*)\n([\s\S]*?)```/g,function(_,lang,code){return '<pre><code>'+code.replace(/\n$/,"")+'</code></pre>';});
+      var lines=s.split("\n"), out=[], i=0, inList=false, listType="";
+      function closeList(){if(inList){out.push(listType==="ol"?"</ol>":"</ul>");inList=false;listType="";}}
+      function inline(t){
+        t=t.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,function(_,alt,url){return '<span class="img-note">[изображение: '+esc(alt||"без названия")+'] ('+esc(url)+')</span>';});
+        t=t.replace(/\[([^\]]+)\]\(([^)]+)\)/g,function(_,text,url){return '<a href="'+esc(safeHref(url.replace(/&amp;/g,"&")))+'" rel="noopener noreferrer">'+text+'</a>';});
+        t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+        t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+        t=t.replace(/\*([^*\n]+)\*/g,'<em>$1</em>');
+        return t;
+      }
+      while(i<lines.length){
+        var line=lines[i], m;
+        if((m=line.match(/^(#{1,4})\s+(.*)$/))){closeList();out.push("<h"+m[1].length+">"+inline(m[2].trim())+"</h"+m[1].length+">");i++;continue;}
+        if((m=line.match(/^\s*[-*]\s+(.*)$/))){if(!inList||listType!=="ul"){closeList();out.push("<ul>");inList=true;listType="ul";}out.push("<li>"+inline(m[1])+"</li>");i++;continue;}
+        if((m=line.match(/^\s*\d+\.\s+(.*)$/))){if(!inList||listType!=="ol"){closeList();out.push("<ol>");inList=true;listType="ol";}out.push("<li>"+inline(m[1])+"</li>");i++;continue;}
+        if((m=line.match(/^&gt;\s?(.*)$/))){closeList();out.push("<blockquote>"+inline(m[1])+"</blockquote>");i++;continue;}
+        if(line.trim()===""){closeList();i++;continue;}
+        if(line.indexOf("<pre>")===0){closeList();out.push(line);i++;continue;}
+        closeList(); var para=[inline(line.trim())]; i++;
+        while(i<lines.length && lines[i].trim()!=="" && !lines[i].match(/^(#{1,4})\s+/) && !lines[i].match(/^\s*[-*]\s+/) && !lines[i].match(/^\s*\d+\.\s+/) && !lines[i].match(/^&gt;\s?/) && lines[i].indexOf("<pre>")!==0){ para.push(inline(lines[i].trim())); i++; }
+        out.push("<p>"+para.join("<br>")+"</p>");
+      }
+      closeList(); return out.join("\n");
+    }
+
+    function selectedName(){
+      var m=(location.hash||"").match(/[#&?]plugin=([^&]+)/);
+      if(!m) return "";
+      try { return decodeURIComponent(m[1]); } catch(e){ return m[1]; }
+    }
+    function findPlugin(name){ var n=norm(name); for(var i=0;i<plugins.length;i++) if(norm(plugins[i].name)===n) return plugins[i]; return null; }
+
+    function filtered(){
+      var query=norm(qEl.value), cat=norm(catEl.value), sort=sortEl.value, items=[];
+      for(var i=0;i<plugins.length;i++){
+        var p=plugins[i], cs=catsOf(p), ok=!cat;
+        for(var j=0;j<cs.length;j++) if(norm(cs[j])===cat) ok=true;
+        if(!ok) continue;
+        if(query){ var hay=norm(p.name)+" "+norm(p.author)+" "+norm(p.description)+" "+norm(cs.join(" ")); if(hay.indexOf(query)===-1) continue; }
+        items.push(p);
+      }
+      if(sort==="author") items.sort(function(a,b){var c=String(a.author||"").localeCompare(String(b.author||""),"ru",{sensitivity:"base"}); return c||byName(a,b);});
+      else if(sort==="category") items.sort(function(a,b){var c=String(catsOf(a)[0]).localeCompare(String(catsOf(b)[0]),"ru",{sensitivity:"base"}); return c||byName(a,b);});
+      else if(sort==="newest") items.sort(function(a,b){return String(b.version||"").localeCompare(String(a.version||""),"ru",{numeric:true,sensitivity:"base"})||byName(a,b);});
+      else items.sort(byName);
+      return items;
+    }
+
+    function renderList(){
+      var items=filtered(), sel=norm(selectedName());
+      countEl.textContent="Показано: "+items.length+" из "+plugins.length;
+      if(!items.length){ resultsEl.innerHTML='<div class="empty">Ничего не найдено.</div>'; return; }
+      var html="";
+      for(var i=0;i<items.length;i++){
+        var p=items[i], active=norm(p.name)===sel;
+        html+='<button type="button" class="plugin-item'+(active?" active":"")+'" data-open="'+esc(p.name)+'" aria-pressed="'+(active?"true":"false")+'">'
+          +'<div class="pi-top"><span class="pi-name">'+esc(p.name||"Без имени")+'</span><span class="pi-ver">v'+esc(p.version||"?")+'</span></div>'
+          +'<div class="pi-desc">'+esc(p.description||"Без описания.")+'</div>'
+          +'<div class="pi-cat">'+esc(catsOf(p).join(", "))+'</div>'
+          +'</button>';
+      }
+      resultsEl.innerHTML=html;
+      var btns=resultsEl.querySelectorAll("[data-open]");
+      for(var b=0;b<btns.length;b++) btns[b].addEventListener("click", function(){ location.hash="#plugin="+encodeURIComponent(this.getAttribute("data-open")); });
+    }
+
+    function loadReadme(p, cb){
+      var name=String(p.name||"");
+      var url=p.readme ? safeHref(p.readme) : ("plugins/"+encodeURIComponent(name)+"/README.md");
+      if(typeof fetch!=="function"){ cb(DEMO_READMES[name]||""); return; }
+      fetch(url,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(); return r.text(); }).then(cb).catch(function(){ cb(DEMO_READMES[name]||""); });
+    }
+
+    function renderDetail(){
+      var p=findPlugin(selectedName());
+      if(!p){
+        detailEl.innerHTML='<div class="placeholder"><p><strong>Выберите плагин</strong></p><p>Слева доступен поиск и фильтр по категориям. У каждого плагина есть README с описанием установки и содержимого.</p></div>';
+        return;
+      }
+      var cs=catsOf(p), sha=String(p.sha256||""), shortSha=sha.length>20?sha.slice(0,20)+"…":sha, dl=safeHref(p.download||"");
+      var badges=""; for(var i=0;i<cs.length;i++) badges+='<span class="badge">'+esc(cs[i])+'</span>';
+      badges+='<span class="badge neutral">v'+esc(p.version||"?")+'</span>';
+      if(p.size) badges+='<span class="badge neutral">'+esc(fmtSize(p.size))+'</span>';
+
+      detailEl.innerHTML='<article class="detail">'
+        +'<div class="detail-head">'
+          +'<h2>'+esc(p.name)+'</h2>'
+          +'<p class="summary">'+esc(p.description||"Без описания.")+'</p>'
+          +'<div class="badges">'+badges+'</div>'
+          +'<div class="actions"><a class="btn primary" href="'+esc(dl)+'" download>Скачать ZIP</a>'+(p.homepage?'<a class="btn" href="'+esc(safeHref(p.homepage))+'" rel="noopener noreferrer">Источник</a>':'')+'<button class="btn" type="button" id="copyLink">Скопировать ссылку</button></div>'
+        +'</div>'
+        +'<div class="info">'
+          +'<div class="info-box"><span class="label">Автор</span><div class="value">'+esc(p.author||"Не указан")+'</div></div>'
+          +'<div class="info-box"><span class="label">Версия</span><div class="value mono">'+esc(p.version||"?")+'</div></div>'
+          +'<div class="info-box"><span class="label">Категория</span><div class="value">'+esc(cs.join(", "))+'</div></div>'
+          +(sha?'<div class="info-box"><span class="label">SHA-256</span><div class="value mono" title="'+esc(sha)+'">'+esc(shortSha)+'</div></div>':'')
+        +'</div>'
+        +'<div class="readme-wrap"><h3>README</h3><div class="md" id="readme"><p class="muted">Загрузка README...</p></div></div>'
+        +'</article>';
+
+      var copyBtn=document.getElementById("copyLink");
+      copyBtn.addEventListener("click", function(){
+        var link=location.origin && location.origin!=="null" ? (location.origin+location.pathname+"#plugin="+encodeURIComponent(p.name)) : location.href;
+        if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(function(){ copyBtn.textContent="Скопировано"; setTimeout(function(){ copyBtn.textContent="Скопировать ссылку"; }, 1200); }); }
+        else { prompt("Ссылка:", link); }
+      });
+
+      loadReadme(p, function(md){
+        var el=document.getElementById("readme"); if(!el) return;
+        if(!md||!md.trim()){ el.innerHTML='<p class="muted">README не найден. Можно скачать ZIP и посмотреть содержимое вручную.</p>'; return; }
+        el.innerHTML=renderMd(md);
+      });
+    }
+
+    function renderAll(){ renderList(); renderDetail(); }
+
+    function boot(){
+      function setData(d){
+        data=d||{}; plugins=Array.isArray(data.plugins)?data.plugins.slice():[];
+        var seen={}, cats=[];
+        for(var i=0;i<plugins.length;i++){ var cs=catsOf(plugins[i]); for(var j=0;j<cs.length;j++){ var k=norm(cs[j]); if(!seen[k]){seen[k]=true;cats.push(cs[j]);}}}
+        cats.sort(function(a,b){return a.localeCompare(b,"ru",{sensitivity:"base"});});
+        var opts='<option value="">Все категории</option>'; for(var c=0;c<cats.length;c++) opts+='<option value="'+esc(cats[c])+'">'+esc(cats[c])+'</option>';
+        catEl.innerHTML=opts;
+        renderAll();
+      }
+      if(typeof fetch!=="function"){ setData(DEMO); return; }
+      fetch("index.json",{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(); return r.json(); }).then(setData).catch(function(){ setData(DEMO); });
+    }
+
+    qEl.addEventListener("input", renderList);
+    catEl.addEventListener("change", renderList);
+    sortEl.addEventListener("change", renderList);
+    window.addEventListener("hashchange", renderAll);
+    boot();
+  })();
+  </script>
+</body>
+</html>

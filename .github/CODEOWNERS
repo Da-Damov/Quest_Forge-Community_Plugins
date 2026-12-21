@@ -1,0 +1,10 @@
+# Владелец по умолчанию
+* @Da-Damov
+
+# Доверенный код и CI требуют внимания мейнтейнера
+/tools/ @Da-Damov
+/.github/ @Da-Damov
+/schema/ @Da-Damov
+
+# Плагины (контент сообщества)
+/plugins/ @Da-Damov
